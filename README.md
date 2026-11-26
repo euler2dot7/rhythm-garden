@@ -15,6 +15,10 @@ Two speeds: turtle 50 beats per minute, rabbit 60.
 
 **Play it in the browser:** https://euler2dot7.github.io/rhythm-garden/
 
+| Learn | Listen | Echo | Create |
+|---|---|---|---|
+| ![Learn](docs/img/learn.png) | ![Listen](docs/img/listen.png) | ![Echo](docs/img/echo.png) | ![Create](docs/img/create.png) |
+
 ## Repository layout
 
 | Folder | What |
