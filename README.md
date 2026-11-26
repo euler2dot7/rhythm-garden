@@ -43,3 +43,10 @@ device and never stored or sent.
 ## Licence
 
 [GPL-3.0-or-later](LICENSE).
+
+## Releases
+
+Pushing a tag `v*` (for example `git tag v1.1 && git push origin v1.1`) builds the signed APK on GitHub and
+publishes it on the [Releases](../../releases) page. The signing key is kept in the repository secrets
+(`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`), never in the code.
+Raise `versionCode` and `versionName` in `android/app/build.gradle*` before each new release.
