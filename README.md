@@ -1,5 +1,10 @@
 # Rhythm Garden 🥁
 
+[![CI](https://github.com/euler2dot7/rhythm-garden/actions/workflows/ci.yml/badge.svg)](https://github.com/euler2dot7/rhythm-garden/actions/workflows/ci.yml)
+[![Pages](https://github.com/euler2dot7/rhythm-garden/actions/workflows/pages.yml/badge.svg)](https://euler2dot7.github.io/rhythm-garden/)
+[![Release](https://img.shields.io/github/v/release/euler2dot7/rhythm-garden)](https://github.com/euler2dot7/rhythm-garden/releases/latest)
+[![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
 A rhythm game for children of about five: four painted wooden blocks, each one beat.
 
 | Block  | Notes                | Said        |
