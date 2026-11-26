@@ -1,0 +1,41 @@
+# Rhythm Garden 🥁
+
+A rhythm game for children of about five: four painted wooden blocks, each one beat.
+
+| Block  | Notes                | Said        |
+|--------|----------------------|-------------|
+| red    | one quarter note     | ta          |
+| green  | two eighth notes     | ti-ti       |
+| blue   | four sixteenth notes | tiri-tiri   |
+| purple | quarter rest         | sh          |
+
+Five screens, in the usual order for teaching rhythm (hear, recognise, write down, invent, perform):
+**Learn**, **Listen**, **Echo** (rhythm dictation), **Create** and **Clap** (with the microphone).
+Two speeds: turtle 50 beats per minute, rabbit 60.
+
+**Play it in the browser:** https://euler2dot7.github.io/rhythm-garden/
+
+## Repository layout
+
+| Folder | What |
+|---|---|
+| [`web/`](web/) | Browser version: one HTML file, no dependencies, works offline (open `web/index.html`). |
+| [`android/`](android/) | Android app for phones, tablets and Android TV: no libraries, every sound synthesized. See its [README](android/README.md). |
+
+Both versions have the same screens, levels and rules.
+
+## Build
+
+```sh
+cd android
+./gradlew assembleDebug    # app/build/outputs/apk/debug/app-debug.apk
+```
+
+Needs JDK 17 and the Android SDK 36. Every push to `main` deploys `web/` to GitHub Pages.
+
+The microphone (Clap) works in the browser only from `https://` or `http://localhost`; sound is analysed on the
+device and never stored or sent.
+
+## Licence
+
+[GPL-3.0-or-later](LICENSE).

@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Rhythm Garden</title>
+<style>
+  /* Look: painted wooden toy blocks on a green felt play-mat. */
+  :root {
+    --mat: #1d4843;
+    --mat-deep: #153733;
+    --cream: #fbeed3;
+    --wood: #efd3a2;
+    --wood-edge: #b07f45;
+    --bark: #3a2717;
+    --q: #d9442b;   /* ta        - red    */
+    --e: #2a9d63;   /* ti-ti     - green  */
+    --s: #2f7fc1;   /* tiri-tiri - blue   */
+    --r: #8457b8;   /* sh        - purple */
+    --gold: #ffc93c;
+    --woodgrain:
+      linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%),
+      repeating-linear-gradient(7deg, rgba(140,88,36,.11) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(-4deg, rgba(140,88,36,.06) 0 1px, transparent 1px 23px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background-color: var(--mat);
+    background-image:
+      radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.6px),
+      radial-gradient(rgba(0,0,0,.10) 1px, transparent 1.6px);
+    background-size: 13px 13px, 17px 17px;
+    background-position: 0 0, 6px 9px;
+    color: var(--cream);
+    font-family: ui-rounded, "Nunito", "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+    display: flex; flex-direction: column;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+  .ico { width: 30px; height: 30px; display: block; fill: none; stroke: currentColor;
+         stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ico .fill { fill: currentColor; stroke: none; }
+
+  /* ---------- top bar: wooden plaques ---------- */
+  header {
+    display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap;
+    padding: 14px 16px 10px;
+  }
+  .tab, .tool {
+    background: var(--woodgrain), var(--wood);
+    color: var(--bark);
+    border-radius: 16px; box-shadow: 0 6px 0 var(--wood-edge), 0 10px 12px rgba(0,0,0,.25);
+    padding: 8px 16px; font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; gap: 8px;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .tab:nth-child(1) { rotate: -1.5deg; } .tab:nth-child(2) { rotate: 1deg; } .tab:nth-child(3) { rotate: -.7deg; }
+  .tab[aria-selected="true"] { background: var(--woodgrain), var(--gold); box-shadow: 0 6px 0 #c48a12, 0 10px 12px rgba(0,0,0,.25); }
+  .tab:active, .tool:active, .big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--wood-edge); }
+  .tool { padding: 8px 12px; }
+
+  main { flex: 1; display: flex; justify-content: center; padding: 12px 16px 28px; }
+  section { width: 100%; max-width: 860px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+
+  /* ---------- rhythm blocks ---------- */
+  .card {
+    --c: var(--q);
+    background: var(--woodgrain), var(--wood);
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 5px var(--c), 0 7px 0 var(--wood-edge), 0 12px 14px rgba(0,0,0,.28);
+    aspect-ratio: 6 / 5;
+    display: block; width: 100%;
+    position: relative;
+    transition: transform .09s, box-shadow .09s;
+  }
+  .card svg { width: 100%; height: 100%; display: block; }
+  .card[data-t="q"] { --c: var(--q); rotate: -1.4deg; }
+  .card[data-t="e"] { --c: var(--e); rotate: 1deg; }
+  .card[data-t="s"] { --c: var(--s); rotate: -.8deg; }
+  .card[data-t="r"] { --c: var(--r); rotate: 1.5deg; }
+  /* the block hops when its beat sounds */
+  .card.on { transform: translateY(-9px) scale(1.05);
+             box-shadow: inset 0 0 0 5px var(--c), 0 7px 0 var(--wood-edge), 0 22px 18px rgba(0,0,0,.3), 0 0 0 5px var(--gold); }
+  button.card:active { transform: translateY(4px); box-shadow: inset 0 0 0 5px var(--c), 0 3px 0 var(--wood-edge); }
+  .n { transform-box: fill-box; transform-origin: center; }
+  .n.pop { animation: pop .2s ease-out; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.5) translateY(-4px); } 100% { transform: scale(1); } }
+  .zz { opacity: .55; transform-box: fill-box; transform-origin: left bottom; }
+  .card.on .zz { animation: zz .5s ease-out; }
+  @keyframes zz { 0% { transform: scale(.5); opacity: 0; } 50% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); opacity: .55; } }
+  .card.on .rest { animation: wig .35s ease-in-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes wig { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 70% { transform: rotate(9deg); } }
+
+  .say { font-size: clamp(16px, 3.4vw, 26px); font-weight: 800; text-align: center; margin-top: 16px; letter-spacing: .02em; }
+
+  /* ---------- learn ---------- */
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 2.8vw, 26px); width: 100%; }
+  @media (max-width: 560px) { #learn .grid4 { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ---------- listen ---------- */
+  .big {
+    width: clamp(110px, 24vw, 150px); aspect-ratio: 1; border-radius: 50%;
+    background: var(--woodgrain), var(--gold); color: var(--bark);
+    box-shadow: 0 8px 0 #c48a12, 0 14px 16px rgba(0,0,0,.3);
+    display: grid; place-items: center;
+    transition: transform .1s;
+  }
+  .big .ico { width: 56%; height: 56%; }
+  .big.playing { animation: bob .45s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform: scale(1.08) rotate(-4deg); } }
+  /* wooden beads count the beats */
+  .dots { display: flex; gap: 14px; height: 28px; }
+  .dot { width: 28px; height: 28px; border-radius: 50%;
+         background: radial-gradient(circle at 35% 30%, #f8e3bb, #c9995a 70%);
+         box-shadow: 0 3px 0 rgba(0,0,0,.25); transition: transform .08s; }
+  .dot.on { background: radial-gradient(circle at 35% 30%, #fff1b8, var(--gold) 70%); transform: translateY(-7px) scale(1.25); }
+  .options { display: flex; flex-direction: column; gap: 16px; width: 100%; align-items: center; }
+  .options.single { flex-direction: row; justify-content: center; }
+  /* each choice sits in a tray pressed into the mat */
+  .opt {
+    background: var(--mat-deep); border-radius: 24px;
+    box-shadow: inset 0 4px 8px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.08);
+    padding: 16px 14px 20px; display: flex; gap: 12px; justify-content: center;
+    width: 100%; max-width: 620px;
+    outline: 5px solid transparent;
+    transition: transform .1s, opacity .2s;
+  }
+  .options.single .opt { max-width: 170px; padding: 12px 10px 16px; }
+  .opt .card { max-width: 140px; pointer-events: none; }
+  .opt:active { transform: scale(.97); }
+  .opt.wrong { animation: shake .4s; opacity: .3; pointer-events: none; }
+  .opt.right { outline-color: var(--gold); box-shadow: inset 0 4px 8px rgba(0,0,0,.45), 0 0 26px rgba(255,201,60,.55); }
+  @keyframes shake { 20%,60% { transform: translateX(-10px); } 40%,80% { transform: translateX(10px); } }
+  .row { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .stars { font-size: 28px; font-weight: 800; min-width: 90px; display: flex; align-items: center; gap: 6px; justify-content: center; }
+  .stars svg { width: 34px; height: 34px; fill: var(--gold); }
+  .lvl, .elv { gap: 5px; min-height: 46px; }
+  .lvl[aria-pressed="true"], .elv[aria-pressed="true"] { background: var(--woodgrain), var(--gold); box-shadow: 0 6px 0 #c48a12; }
+  .lvl i, .elv i { width: 13px; height: 13px; border-radius: 50%; background: currentColor; display: inline-block; }
+  .party { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .party svg { position: absolute; top: -50px; width: 38px; height: 38px; animation: fall 1.4s linear forwards; }
+  @keyframes fall { to { transform: translateY(112vh) rotate(420deg); } }
+
+  /* ---------- create ---------- */
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 2.2vw, 20px); width: 100%;
+           background: var(--mat-deep); border-radius: 28px; padding: clamp(12px, 2.4vw, 22px);
+           box-shadow: inset 0 4px 10px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.08); }
+  .slot {
+    aspect-ratio: 6 / 5; border-radius: 18px;
+    border: 4px dashed rgba(251,238,211,.28); background: rgba(0,0,0,.12);
+    display: block; width: 100%; padding: 0;
+    transition: transform .09s, background .09s, border-color .09s;
+  }
+  .slot.on { background: rgba(255,201,60,.28); border-color: var(--gold); }
+  .slot .card { pointer-events: none; }
+  .slot.full { border-color: transparent; background: none; }
+  .slots.nope { animation: shake .35s; }
+  .palette { max-width: 620px; }
+  .ctl { width: 74px; height: 74px; border-radius: 50%; justify-content: center; padding: 0; }
+  .ctl .ico { width: 36px; height: 36px; }
+  .ctl.go { background: var(--woodgrain), #7fd08a; box-shadow: 0 6px 0 #3f8f4b, 0 10px 12px rgba(0,0,0,.25); width: 94px; height: 94px; }
+  .ctl.go .ico { width: 46px; height: 46px; }
+  .ctl[aria-pressed="true"] { background: var(--woodgrain), var(--gold); box-shadow: 0 6px 0 #c48a12; }
+  .ctl.num { font-size: 32px; font-weight: 800; }
+
+  /* ---------- clap (microphone) ---------- */
+  .clv { gap: 5px; min-height: 46px; }
+  .clv[aria-pressed="true"] { background: var(--woodgrain), var(--gold); box-shadow: 0 6px 0 #c48a12; }
+  .clv i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.25); }
+  .heard { max-width: 560px; }
+  .heard .card.hit { box-shadow: inset 0 0 0 5px var(--c), 0 7px 0 var(--wood-edge), 0 0 0 5px var(--gold), 0 0 22px rgba(255,201,60,.6); }
+  .heard .card.miss { opacity: .45; }
+  .ctl.mic { background: var(--woodgrain), #f39a86; box-shadow: 0 6px 0 #b9503c, 0 10px 12px rgba(0,0,0,.25); }
+  .ctl.mic.big2 { width: 94px; height: 94px; }
+  .ctl.mic.big2 .ico { width: 46px; height: 46px; }
+  .ctl.mic.rec { background: var(--woodgrain), #ff5a45; animation: bob .45s ease-in-out infinite alternate; }
+  .meter { width: min(320px, 70%); height: 12px; border-radius: 6px; background: var(--mat-deep);
+           box-shadow: inset 0 2px 4px rgba(0,0,0,.5); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 6px; }
+  .note { margin: 0; font-size: 16px; line-height: 1.4; max-width: 560px; text-align: center;
+          background: rgba(0,0,0,.28); padding: 10px 14px; border-radius: 12px; }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="tab" data-mode="learn" aria-selected="true"><span data-ico="eye"></span>Learn</button>
+  <button class="tab" data-mode="listen" aria-selected="false"><span data-ico="ear"></span>Listen</button>
+  <button class="tab" data-mode="echo" aria-selected="false"><span data-ico="echo"></span>Echo</button>
+  <button class="tab" data-mode="create" aria-selected="false"><span data-ico="blocks"></span>Create</button>
+  <button class="tab" data-mode="clap" aria-selected="false"><span data-ico="mic"></span>Clap</button>
+  <button class="tool" id="tempo" title="Speed"></button>
+</header>
+
+<main>
+  <!-- LEARN: tap a block, hear it -->
+  <section id="learn">
+    <div class="grid4" id="learnGrid"></div>
+  </section>
+
+  <!-- LISTEN: hear a rhythm, find its picture -->
+  <section id="listen" hidden>
+    <div class="row">
+      <button class="tool lvl" data-lvl="1" aria-pressed="true" title="1 beat"><i></i></button>
+      <button class="tool lvl" data-lvl="2" aria-pressed="false" title="2 beats"><i></i><i></i></button>
+      <button class="tool lvl" data-lvl="3" aria-pressed="false" title="4 beats"><i></i><i></i><i></i><i></i></button>
+      <div class="stars" id="stars"></div>
+    </div>
+    <button class="big" id="hear" title="Play again"><span data-ico="speaker"></span></button>
+    <div class="dots" id="dots"></div>
+    <div class="options" id="options"></div>
+  </section>
+
+  <!-- ECHO: hear a hidden rhythm, rebuild it from memory (rhythm dictation) -->
+  <section id="echo" hidden>
+    <div class="row">
+      <button class="tool elv" data-elv="2" aria-pressed="true" title="2 beats"><i></i><i></i></button>
+      <button class="tool elv" data-elv="3" aria-pressed="false" title="3 beats"><i></i><i></i><i></i></button>
+      <button class="tool elv" data-elv="4" aria-pressed="false" title="4 beats"><i></i><i></i><i></i><i></i></button>
+      <div class="stars"></div>
+    </div>
+    <button class="big" id="echoHear" title="Hear it again"><span data-ico="speaker"></span></button>
+    <div class="slots heard" id="echoSlots"></div>
+    <div class="grid4 palette" id="echoPalette"></div>
+  </section>
+
+  <!-- CREATE: build your own rhythm -->
+  <section id="create" hidden>
+    <div class="slots" id="slots"></div>
+    <div class="row">
+      <button class="tool ctl" id="clear" title="Clear"><span data-ico="trash"></span></button>
+      <button class="tool ctl" id="dice" title="Surprise"><span data-ico="dice"></span></button>
+      <button class="tool ctl go" id="go" title="Play"></button>
+      <button class="tool ctl" id="loop" aria-pressed="false" title="Again and again"><span data-ico="loop"></span></button>
+      <button class="tool ctl num" id="size" title="How many beats">4</button>
+      <button class="tool ctl mic" id="clapIn" title="Clap your rhythm in"><span data-ico="mic"></span></button>
+    </div>
+    <div class="dots" id="makeDots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="grid4 palette" id="palette"></div>
+    <p class="note micNote" hidden></p>
+  </section>
+
+  <!-- CLAP: see a rhythm, clap it into the microphone -->
+  <section id="clap" hidden>
+    <div class="row">
+      <button class="tool clv" data-clv="1" aria-pressed="true" title="ta and sh"><i style="background:var(--q)"></i><i style="background:var(--r)"></i></button>
+      <button class="tool clv" data-clv="2" aria-pressed="false" title="add ti-ti"><i style="background:var(--q)"></i><i style="background:var(--r)"></i><i style="background:var(--e)"></i></button>
+      <button class="tool clv" data-clv="3" aria-pressed="false" title="add tiri-tiri"><i style="background:var(--q)"></i><i style="background:var(--r)"></i><i style="background:var(--e)"></i><i style="background:var(--s)"></i></button>
+      <div class="stars"></div>
+    </div>
+    <div class="slots" id="clapTarget"></div>
+    <div class="dots" id="clapDots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="slots heard" id="clapHeard"></div>
+    <div class="row">
+      <button class="tool ctl" id="clapHear" title="Hear it"><span data-ico="speaker"></span></button>
+      <button class="tool ctl mic big2" id="clapGo" title="Clap it"><span data-ico="mic"></span></button>
+      <button class="tool ctl" id="clapNext" title="Another one"><span data-ico="dice"></span></button>
+    </div>
+    <div class="meter"><i></i></div>
+    <p class="note micNote" hidden></p>
+  </section>
+</main>
+
+<div class="party" id="party"></div>
+
+<script>
+'use strict';
+
+/* ---------- rhythm vocabulary ----------
+   Each block is ONE beat. hits = where sounds fall inside the beat (0..1). */
+const TYPES = {
+  q: { hits: [0],                 say: 'ta' },         // quarter note
+  e: { hits: [0, .5],             say: 'ti-ti' },      // two eighths
+  s: { hits: [0, .25, .5, .75],   say: 'tiri-tiri' },  // four sixteenths
+  r: { hits: [],                  say: 'sh' },         // quarter rest
+};
+const KEYS = Object.keys(TYPES);
+
+/* ---------- icons (hand-drawn, no emoji) ---------- */
+const ICONS = {
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle class="fill" cx="12" cy="12" r="3.2"/>',
+  ear: '<path d="M7 10a5.5 5.5 0 1 1 11 0c0 3.4-3.4 4.2-3.4 7.2a3.3 3.3 0 0 1-6.3 1.2"/><path d="M10.5 11a2.2 2.2 0 1 1 3.3 1.8"/>',
+  blocks: '<rect x="3" y="12.5" width="8.5" height="8.5" rx="1.5"/><rect x="12.5" y="12.5" width="8.5" height="8.5" rx="1.5"/><rect x="7.7" y="3" width="8.5" height="8.5" rx="1.5"/>',
+  play: '<path class="fill" d="M8 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 8 4.5z"/>',
+  stop: '<rect class="fill" x="5.5" y="5.5" width="13" height="13" rx="2.5"/>',
+  loop: '<path d="M4 11a8 8 0 0 1 14-4.5"/><path d="M19 3v4.5h-4.5"/><path d="M20 13a8 8 0 0 1-14 4.5"/><path d="M5 21v-4.5h4.5"/>',
+  dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle class="fill" cx="8.5" cy="8.5" r="1.5"/><circle class="fill" cx="15.5" cy="8.5" r="1.5"/><circle class="fill" cx="12" cy="12" r="1.5"/><circle class="fill" cx="8.5" cy="15.5" r="1.5"/><circle class="fill" cx="15.5" cy="15.5" r="1.5"/>',
+  trash: '<path d="M4.5 7h15"/><path d="M9.5 7V4h5v3"/><path d="M6.5 7l1 13.5h9l1-13.5"/><path d="M10.3 11v6M13.7 11v6"/>',
+  speaker: '<path class="fill" d="M3.5 9.5v5a1 1 0 0 0 1 1h3l4.4 3.6a.8.8 0 0 0 1.3-.6v-13a.8.8 0 0 0-1.3-.6L7.5 8.5h-3a1 1 0 0 0-1 1z"/><path d="M16.2 9a4.2 4.2 0 0 1 0 6"/><path d="M18.8 6.3a8 8 0 0 1 0 11.4"/>',
+  mic: '<rect x="8.8" y="2.8" width="6.4" height="11.4" rx="3.2"/><path d="M5.3 11.5a6.7 6.7 0 0 0 13.4 0"/><path d="M12 18.2v3"/>',
+  echo: '<circle class="fill" cx="12" cy="12" r="2.4"/><path d="M7.6 8a5.8 5.8 0 0 0 0 8M4.4 5.2a10 10 0 0 0 0 13.6M16.4 8a5.8 5.8 0 0 1 0 8M19.6 5.2a10 10 0 0 1 0 13.6"/>',
+  turtle: '<path d="M4 15.5a7.5 6.5 0 0 1 15 0z"/><circle cx="21" cy="13.5" r="1.9"/><path d="M7 15.5v3M16 15.5v3M2.3 15.5H4"/><path d="M9 11.5l2.5 2 2.5-2"/>',
+  rabbit: '<ellipse cx="10" cy="16" rx="7" ry="4.8"/><circle cx="18" cy="11" r="3.2"/><path d="M16.8 8.2L15 2.2M19.3 8l1.4-5.8"/><circle class="fill" cx="2.6" cy="14.6" r="1.6"/>',
+};
+const STAR = '<path d="M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1-5.4-4.9 7.2-.8z"/>';
+const ico = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+document.querySelectorAll('[data-ico]').forEach(el => { el.outerHTML = ico(el.dataset.ico); });
+
+/* ---------- drawing the note creatures ----------
+   Real note shapes, but every notehead is a little face painted in the
+   block's colour. The rest is a sleeping squiggle. */
+const BARK = '#3a2717';
+function head(x, rx) {
+  const ry = rx * 0.78, e = rx * 0.3, er = rx * 0.25, y = 76;
+  return `<g class="n">
+    <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-18 ${x} ${y})" style="fill:var(--c)"/>
+    <circle cx="${x - e}" cy="${y - 1}" r="${er}" fill="#fff"/><circle cx="${x + e}" cy="${y - 2.2}" r="${er}" fill="#fff"/>
+    <circle cx="${x - e + er * .35}" cy="${y - .8}" r="${er * .52}" fill="${BARK}"/><circle cx="${x + e + er * .35}" cy="${y - 2}" r="${er * .52}" fill="${BARK}"/>
+  </g>`;
+}
+const stemX = (x, rx) => x + rx * 0.9;
+function stem(x, rx) {
+  return `<line x1="${stemX(x, rx)}" y1="73" x2="${stemX(x, rx)}" y2="20" stroke="${BARK}" stroke-width="3.8" stroke-linecap="round"/>`;
+}
+function beam(xa, xb, rx, y) {
+  return `<rect x="${stemX(xa, rx) - 1.9}" y="${y}" width="${xb - xa + 3.8}" height="8.5" rx="2" fill="${BARK}"/>`;
+}
+function noteSVG(t) {
+  let g = '';
+  if (t === 'q') g = stem(54, 13.5) + head(54, 13.5);
+  if (t === 'e') g = stem(33, 12) + stem(79, 12) + beam(33, 79, 12, 18) + head(33, 12) + head(79, 12);
+  if (t === 's') {
+    const xs = [15, 41, 67, 93], rx = 10.5;
+    g = xs.map(x => stem(x, rx)).join('') + beam(15, 93, rx, 18) + beam(15, 93, rx, 31) + xs.map(x => head(x, rx)).join('');
+  }
+  if (t === 'r') g = `
+    <path class="rest" d="M48 15 L65 38 Q51 49 62 63 L67 70 Q49 63 50 76 Q51 84 59 88"
+      fill="none" style="stroke:var(--c)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="zz" fill="none" style="stroke:var(--c)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M78 30h11l-11 12h11"/><path d="M95 14h8l-8 9h8"/>
+    </g>`;
+  return `<svg viewBox="0 0 120 100" aria-hidden="true">${g}</svg>`;
+}
+function cardHTML(t, tag = 'div') {
+  return `<${tag} class="card" data-t="${t}">${noteSVG(t)}</${tag}>`;
+}
+
+/* ---------- sound ---------- */
+let ctx = null, noiseBuf = null;
+function ac() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+// --- wooden percussion ---
+// A struck piece of wood = a few short, inharmonic sine "ring" partials
+// plus a tiny filtered-noise click from the stick hitting it.
+function ring(f, t, vol, dur, out) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(f * 1.03, t);
+  o.frequency.exponentialRampToValueAtTime(f, t + 0.015);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.0015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
+}
+function stick(f, q, t, vol, dur, out) {
+  const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  n.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(bp).connect(g).connect(out); n.start(t); n.stop(t + dur + 0.01);
+}
+// Woodblock for every note. Each note length has its own block, so "ta" and
+// "ti" do not sound alike: longer note = bigger, lower, longer-ringing wood.
+const WOOD = {
+  q: { f: 620,  dur: 0.26,  vol: 0.75 },  // ta   - big low block, rings
+  e: { f: 990,  dur: 0.085, vol: 0.65 },  // ti   - small block, short
+  s: { f: 1480, dur: 0.045, vol: 0.55 },  // tiri - tiny block, very short
+};
+function tok(t, out, type) {
+  const w = WOOD[type] || WOOD.e;
+  ring(w.f, t, w.vol, w.dur, out);
+  ring(w.f * 2.42, t, w.vol * 0.3, w.dur * 0.4, out);
+  ring(w.f * 3.9, t, w.vol * 0.12, w.dur * 0.25, out);
+  stick(w.f * 2, 2.5, t, 0.5, 0.018, out);
+}
+// whispered "shh" for the rest: soft hissy noise that swells and fades
+const SHH_VOL = 0.05; // loudness of the "shh" (woodblocks are ~0.7)
+function shh(t, dur, out) {
+  const n = ctx.createBufferSource(), hp = ctx.createBiquadFilter(),
+        bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  n.buffer = noiseBuf; n.loop = true;
+  hp.type = 'highpass'; hp.frequency.value = 1800;
+  bp.type = 'peaking'; bp.frequency.value = 3200; bp.Q.value = 1.2; bp.gain.value = 5;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(SHH_VOL, t + 0.06);
+  g.gain.setValueAtTime(SHH_VOL, t + dur * 0.55);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(hp).connect(bp).connect(g).connect(out); n.start(t); n.stop(t + dur + 0.02);
+}
+// soft low log-drum "tock" on every beat
+function thump(t, out) {
+  ring(205, t, 0.3, 0.13, out);
+  ring(205 * 2.42, t, 0.07, 0.05, out);
+  stick(500, 2, t, 0.12, 0.02, out);
+}
+function jingle(freqs, step = 0.09, type = 'sine', vol = 0.25) {
+  const c = ac();
+  freqs.forEach((f, i) => {
+    const t = c.currentTime + 0.02 + i * step;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.27);
+  });
+}
+
+/* ---------- player ---------- */
+const SLOW_BPM = 50, FAST_BPM = 60;   // turtle and rabbit, as in the Android app (Tempo.java)
+let bpm = SLOW_BPM;
+let current = null;
+
+function stop() {
+  if (current) {
+    current.timers.forEach(clearTimeout);
+    try { current.out.disconnect(); } catch (e) {}
+    const done = current.onStop;
+    current = null;
+    if (done) done();
+  }
+  document.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+}
+
+function popHead(el, k) {
+  if (!el) return;
+  const n = el.querySelectorAll('.n')[k];
+  if (!n) return;
+  n.classList.remove('pop'); void n.getBoundingClientRect(); n.classList.add('pop');
+}
+
+/* get() -> { pattern: ['q','e',null,...], els: [element per beat] }
+   opts: loop() -> bool, onDone(), onStop() */
+function play(get, opts = {}) {
+  const c = ac();
+  stop();
+  const me = { out: c.createGain(), timers: [], onStop: opts.onStop };
+  me.out.connect(c.destination);
+  current = me;
+
+  const at = (t, fn) => me.timers.push(setTimeout(() => { if (current === me) fn(); },
+    Math.max(0, (t - c.currentTime) * 1000)));
+
+  const bar = (t0) => {
+    const { pattern, els = [] } = get();
+    const beat = 60 / bpm;
+    pattern.forEach((type, i) => {
+      const bt = t0 + i * beat;
+      if (type !== 'r') thump(bt, me.out); // on a rest only the quiet "shh" is heard
+      (type ? TYPES[type].hits : []).forEach((h, k) => {
+        tok(bt + h * beat, me.out, type);
+        at(bt + h * beat, () => popHead(els[i], k));
+      });
+      if (type === 'r') shh(bt, Math.min(beat * 0.7, 0.6), me.out);
+      at(bt, () => els[i] && els[i].classList.add('on'));
+      at(bt + beat - 0.04, () => els[i] && els[i].classList.remove('on'));
+    });
+    const end = t0 + pattern.length * beat;
+    at(end - 0.15, () => {
+      if (opts.loop && opts.loop()) bar(end);
+      else at(end, () => { current = null; if (opts.onStop) opts.onStop(); if (opts.onDone) opts.onDone(); });
+    });
+  };
+  bar(c.currentTime + 0.1);
+}
+
+/* ---------- helpers ---------- */
+const $ = (s) => document.querySelector(s);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function tap(el, fn) { el.addEventListener('click', fn); }
+
+/* ---------- LEARN ---------- */
+$('#learnGrid').innerHTML = KEYS.map(t =>
+  `<div><button class="card" data-t="${t}">${noteSVG(t)}</button><div class="say">${TYPES[t].say}</div></div>`).join('');
+$('#learnGrid').querySelectorAll('.card').forEach(btn => tap(btn, () => {
+  const t = btn.dataset.t;
+  play(() => ({ pattern: [t, t, t, t], els: [btn, btn, btn, btn] }));
+}));
+
+/* ---------- LISTEN ---------- */
+const quiz = { level: 1, stars: loadStars(), streak: 0, target: [], locked: false };
+// the stars are kept in this browser only, as the Android app keeps them on the device
+function loadStars() { try { return Math.max(0, parseInt(localStorage.getItem('rhythmGarden.stars'), 10) || 0); } catch (e) { return 0; } }
+const LENS = { 1: 1, 2: 2, 3: 4 };
+
+function showStars() {
+  try { localStorage.setItem('rhythmGarden.stars', String(quiz.stars)); } catch (e) {}
+  document.querySelectorAll('.stars').forEach(el => {
+    el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg>${quiz.stars}`;
+  });
+}
+showStars();
+
+function randPattern(len) {
+  let p;
+  do { p = Array.from({ length: len }, () => pick(KEYS)); }
+  while (len > 1 && p.every(t => t === 'r'));
+  return p;
+}
+function mutate(p) {
+  const m = p.slice();
+  const i = Math.floor(Math.random() * m.length);
+  m[i] = pick(KEYS.filter(k => k !== m[i]));
+  return m;
+}
+function hearTarget() {
+  const dots = [...$('#dots').children];
+  $('#hear').classList.add('playing');
+  play(() => ({ pattern: quiz.target, els: dots }), { onStop: () => $('#hear').classList.remove('playing') });
+}
+function newRound() {
+  const len = LENS[quiz.level];
+  let t;
+  do { t = randPattern(len); } while (t.join() === quiz.target.join());
+  quiz.target = t;
+  quiz.locked = false;
+
+  let opts;
+  if (len === 1) opts = KEYS.map(k => [k]);
+  else {
+    const seen = new Set([t.join()]);
+    opts = [t];
+    while (opts.length < 3) {
+      const m = mutate(t);
+      if (m.every(x => x === 'r') || seen.has(m.join())) continue;
+      seen.add(m.join()); opts.push(m);
+    }
+  }
+  shuffle(opts);
+
+  $('#dots').innerHTML = t.map(() => '<div class="dot"></div>').join('');
+  const box = $('#options');
+  box.classList.toggle('single', len === 1);
+  box.innerHTML = opts.map(o => `<button class="opt" data-p="${o.join('')}">${o.map(x => cardHTML(x)).join('')}</button>`).join('');
+  box.querySelectorAll('.opt').forEach(b => tap(b, () => choose(b)));
+  setTimeout(() => { if (!$('#listen').hidden && !quiz.locked) hearTarget(); }, 450);
+}
+function choose(btn) {
+  if (quiz.locked) return;
+  if (btn.dataset.p === quiz.target.join('')) {
+    quiz.locked = true;
+    stop();
+    quiz.stars++; quiz.streak++;
+    showStars();
+    btn.classList.add('right');
+    jingle([523, 659, 784, 1047]);
+    confetti();
+    // play it once more on the winning picture, so sound and notes connect
+    setTimeout(() => {
+      if ($('#listen').hidden) return;
+      play(() => ({ pattern: quiz.target, els: [...btn.children] }), {
+        onDone: () => setTimeout(() => {
+          if (quiz.streak >= 3 && quiz.level < 3) setLevel(quiz.level + 1);
+          else newRound();
+        }, 500),
+      });
+    }, 550);
+  } else {
+    stop();
+    quiz.streak = 0;
+    btn.classList.add('wrong');
+    jingle([196, 147], 0.14, 'triangle', 0.2);
+    setTimeout(() => { if (!$('#listen').hidden && !quiz.locked) hearTarget(); }, 700);
+  }
+}
+function setLevel(l) {
+  quiz.level = l; quiz.streak = 0;
+  document.querySelectorAll('.lvl').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.lvl === l)));
+  stop();
+  newRound();
+}
+document.querySelectorAll('.lvl').forEach(b => tap(b, () => setLevel(+b.dataset.lvl)));
+tap($('#hear'), () => { if (!quiz.locked) hearTarget(); });
+
+// a shower of painted stars and beads
+function confetti() {
+  const box = $('#party');
+  const paints = ['#d9442b', '#2a9d63', '#2f7fc1', '#8457b8', '#ffc93c'];
+  for (let i = 0; i < 16; i++) {
+    const wrap = document.createElement('div');
+    const shape = Math.random() < 0.6 ? STAR : '<circle cx="12" cy="12" r="8"/>';
+    wrap.innerHTML = `<svg viewBox="0 0 24 24" fill="${pick(paints)}">${shape}</svg>`;
+    const s = wrap.firstChild;
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDelay = Math.random() * 0.3 + 's';
+    box.appendChild(s);
+    setTimeout(() => s.remove(), 1900);
+  }
+}
+
+/* ---------- ECHO: rhythm dictation (as in the Android app: EchoGame, EchoPresenter) ----------
+   A rhythm is heard but not shown; the player rebuilds it block by block. When the row is full it is judged:
+   wrong blocks are taken away and right ones stay, so every attempt gets closer. Three rhythms rebuilt at the
+   first attempt, in a row, move up a level (2, 3, then 4 beats). */
+const echo = { beats: 2, target: [], slots: [], streak: 0, firstTry: true, judging: false };
+
+function echoEls() { return [...$('#echoSlots').children]; }
+function renderEcho(verdict) {
+  const box = $('#echoSlots');
+  if (box.children.length !== echo.slots.length) {
+    box.innerHTML = echo.slots.map((_, i) => `<button class="slot" data-i="${i}"></button>`).join('');
+    box.querySelectorAll('.slot').forEach(b => tap(b, () => {
+      const i = +b.dataset.i;
+      if (echo.judging || !echo.slots[i]) return;
+      echo.slots[i] = null; renderEcho();
+    }));
+  }
+  echoEls().forEach((b, i) => {
+    const t = echo.slots[i];
+    const mark = verdict ? (verdict[i] ? ' hit' : ' miss') : '';
+    b.innerHTML = t ? cardHTML(t).replace('class="card"', `class="card${mark}"`) : '';
+    b.classList.toggle('full', !!t);
+  });
+}
+function echoHear() {
+  if (echo.judging) return;
+  $('#echoHear').classList.add('playing');
+  // the slots light up in turn, so the player can tell which beat is which
+  play(() => ({ pattern: echo.target, els: echoEls() }), { onStop: () => $('#echoHear').classList.remove('playing') });
+}
+function newEcho() {
+  let t;
+  do { t = Array.from({ length: echo.beats }, () => pick(KEYS)); }
+  while (t.every(x => x === 'r') || t.join() === echo.target.join());
+  echo.target = t; echo.slots = t.map(() => null); echo.firstTry = true; echo.judging = false;
+  renderEcho();
+  setTimeout(() => { if (!$('#echo').hidden && !echo.judging) echoHear(); }, 450);
+}
+function setEchoLevel(n) {
+  echo.beats = n; echo.streak = 0;
+  document.querySelectorAll('.elv').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.elv === n)));
+  stop(); newEcho();
+}
+function judgeEcho() {
+  const verdict = echo.target.map((x, i) => echo.slots[i] === x);
+  renderEcho(verdict);
+  if (verdict.every(Boolean)) {
+    echo.streak = echo.firstTry ? echo.streak + 1 : 0;
+    quiz.stars++; showStars();
+    jingle([523, 659, 784, 1047]); confetti();
+    // play it once more with its notes dancing, then move on
+    setTimeout(() => {
+      if ($('#echo').hidden) return;
+      play(() => ({ pattern: echo.target, els: echoEls().map(b => b.firstElementChild || b) }), {
+        onDone: () => setTimeout(() => {
+          if ($('#echo').hidden) return;
+          if (echo.streak >= 3 && echo.beats < 4) setEchoLevel(echo.beats + 1); else newEcho();
+        }, 600),
+      });
+    }, 600);
+    return;
+  }
+  echo.firstTry = false; echo.streak = 0;
+  jingle([196, 147], 0.14, 'triangle', 0.2);
+  setTimeout(() => {
+    if ($('#echo').hidden) return;
+    echo.slots = echo.slots.map((x, i) => (verdict[i] ? x : null));
+    echo.judging = false;
+    renderEcho(); echoHear();
+  }, 1300);
+}
+$('#echoPalette').innerHTML = KEYS.map(t => cardHTML(t, 'button')).join('');
+$('#echoPalette').querySelectorAll('.card').forEach(btn => tap(btn, () => {
+  if (echo.judging) return;
+  const i = echo.slots.indexOf(null);
+  if (i < 0) return;
+  const t = btn.dataset.t;
+  echo.slots[i] = t; renderEcho();
+  const full = !echo.slots.includes(null);
+  if (full) echo.judging = true;
+  // hear the block just placed, then judge a full row
+  play(() => ({ pattern: [t], els: [echoEls()[i].firstElementChild] }), {
+    onDone: () => { if (full) setTimeout(() => { if (!$('#echo').hidden) judgeEcho(); }, 350); },
+  });
+}));
+document.querySelectorAll('.elv').forEach(b => tap(b, () => setEchoLevel(+b.dataset.elv)));
+tap($('#echoHear'), echoHear);
+
+/* ---------- CREATE ---------- */
+const make = { slots: [null, null, null, null], loop: false, playing: false };
+
+function renderSlots() {
+  const box = $('#slots');
+  if (box.children.length !== make.slots.length) {
+    box.innerHTML = make.slots.map((_, i) => `<button class="slot" data-i="${i}"></button>`).join('');
+    box.querySelectorAll('.slot').forEach(b => tap(b, () => {
+      const i = +b.dataset.i;
+      if (make.slots[i]) { make.slots[i] = null; renderSlots(); }
+    }));
+  }
+  [...box.children].forEach((b, i) => {
+    const t = make.slots[i];
+    if ((b.dataset.t || '') !== (t || '')) {
+      b.dataset.t = t || '';
+      b.innerHTML = t ? cardHTML(t) : '';
+      b.classList.toggle('full', !!t);
+    }
+  });
+}
+function slotEls() {
+  return [...$('#slots').children].map(b => b.firstElementChild || b);
+}
+function setPlaying(on) {
+  make.playing = on;
+  $('#go').innerHTML = ico(on ? 'stop' : 'play');
+}
+function startMake() {
+  play(() => ({ pattern: make.slots, els: slotEls() }), {
+    loop: () => make.loop,
+    onStop: () => setPlaying(false),
+  });
+  setPlaying(true); // after play(): play() first stops the previous run, which resets the button
+}
+setPlaying(false);
+
+$('#palette').innerHTML = KEYS.map(t => cardHTML(t, 'button')).join('');
+$('#palette').querySelectorAll('.card').forEach(btn => tap(btn, () => {
+  const t = btn.dataset.t;
+  const i = make.slots.indexOf(null);
+  if (i < 0) {
+    const s = $('#slots'); s.classList.remove('nope'); void s.offsetWidth; s.classList.add('nope');
+    return;
+  }
+  make.slots[i] = t;
+  renderSlots();
+  // hear the block you just placed (unless the rhythm is already playing)
+  if (!make.playing) play(() => ({ pattern: [t], els: [slotEls()[i]] }));
+}));
+
+tap($('#go'), () => { if (make.playing) stop(); else startMake(); });
+tap($('#loop'), () => {
+  make.loop = !make.loop;
+  $('#loop').setAttribute('aria-pressed', String(make.loop));
+});
+tap($('#clear'), () => { stop(); make.slots = make.slots.map(() => null); renderSlots(); });
+tap($('#dice'), () => { make.slots = randPattern(make.slots.length); renderSlots(); startMake(); });
+tap($('#size'), () => {
+  stop();
+  const n = make.slots.length === 4 ? 8 : 4;
+  make.slots = Array.from({ length: n }, (_, i) => make.slots[i] || null);
+  $('#size').textContent = n;
+  renderSlots();
+});
+renderSlots();
+
+/* ---------- MICROPHONE: hearing claps ----------
+   The mic signal is high-passed (claps and "t" sounds are bright, the low
+   beat knock from the speaker is not), then we watch for sudden jumps in
+   loudness. Each jump is one clap. A beat is then named by HOW MANY claps
+   fell inside it: 0 = sh, 1 = ta, 2 = ti-ti, 3 or more = tiri-tiri. */
+const mic = { stream: null, an: null, buf: null, timer: 0, env: 0, floor: 0.01, last: 0,
+              onsets: [], listening: false, onHit: null };
+const HIGHPASS_HZ = 1400;   // ignore everything lower than this
+const MIN_LEVEL = 0.05;     // quietest clap that counts (0..1)
+const MIN_GAP = 0.11;       // seconds; two claps cannot be closer than this
+const EARLY = 0.2;          // a clap up to 20% of a beat early still belongs to that beat
+
+function micNote(text) {
+  document.querySelectorAll('.micNote').forEach(p => { p.textContent = text || ''; p.hidden = !text; });
+}
+async function micReady() {
+  if (mic.an) return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    micNote('The microphone is not available here. Open the page from http://localhost or https.');
+    return false;
+  }
+  try {
+    mic.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
+    });
+  } catch (e) {
+    micNote('The microphone is blocked. Allow it in the browser (icon in the address bar) and press the microphone again.');
+    return false;
+  }
+  micNote('');
+  const src = ctx.createMediaStreamSource(mic.stream), hp = ctx.createBiquadFilter();
+  hp.type = 'highpass'; hp.frequency.value = HIGHPASS_HZ;
+  mic.an = ctx.createAnalyser(); mic.an.fftSize = 1024; mic.an.smoothingTimeConstant = 0;
+  src.connect(hp).connect(mic.an);
+  mic.buf = new Float32Array(mic.an.fftSize);
+  mic.env = 0; mic.floor = 0.01;
+  mic.timer = setInterval(pollMic, 8);
+  return true;
+}
+function micOff() {
+  clearInterval(mic.timer);
+  if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
+  mic.stream = mic.an = null; mic.listening = false;
+  document.querySelectorAll('.meter i').forEach(m => { m.style.width = '0'; });
+}
+function pollMic() {
+  if (!mic.an) return;
+  mic.an.getFloatTimeDomainData(mic.buf);
+  let peak = 0;
+  for (let i = 0; i < mic.buf.length; i++) { const v = Math.abs(mic.buf[i]); if (v > peak) peak = v; }
+  const now = ctx.currentTime;
+  mic.floor += (Math.min(peak, 0.2) - mic.floor) * 0.01;         // slow room-noise tracker
+  const threshold = Math.max(MIN_LEVEL, mic.floor * 4);
+  if (peak > threshold && peak > mic.env * 1.8 && now - mic.last > MIN_GAP) {
+    mic.last = now;
+    if (mic.listening) {
+      // the kid hears the beat a little late and we hear the clap a little late
+      const lag = 0.03 + (ctx.outputLatency || ctx.baseLatency || 0);
+      mic.onsets.push(now - lag);
+      if (mic.onHit) mic.onHit();
+    }
+  }
+  mic.env = Math.max(peak, mic.env * 0.85);
+  const w = Math.min(100, peak / 0.5 * 100) + '%';
+  document.querySelectorAll('.meter i').forEach(m => { m.style.width = w; });
+}
+const countToType = (n) => n === 0 ? 'r' : n === 1 ? 'q' : n === 2 ? 'e' : 's';
+
+/* Count in 4 clicks, then listen for n beats.
+   opts: els (hop on each beat), countEls (4 beads), onStart(), onHit(), onStop(), onDone(types, totalClaps) */
+async function record(n, opts) {
+  const c = ac();
+  stop();
+  if (!(await micReady())) return;
+  stop();
+  const me = { out: c.createGain(), timers: [], onStop: () => {
+    mic.listening = false; mic.onHit = null;
+    (opts.countEls || []).forEach(d => d.classList.remove('on'));
+    if (opts.onStop) opts.onStop();
+  } };
+  me.out.connect(c.destination);
+  current = me;
+  const at = (t, fn) => me.timers.push(setTimeout(() => { if (current === me) fn(); },
+    Math.max(0, (t - c.currentTime) * 1000)));
+
+  const beat = 60 / bpm, t0 = c.currentTime + 0.25, t1 = t0 + 4 * beat, end = t1 + n * beat;
+  const cd = opts.countEls || [], els = opts.els || [];
+  if (opts.onStart) opts.onStart();
+
+  for (let i = 0; i < 4; i++) {                       // "ready, steady..." beads fill up
+    tok(t0 + i * beat, me.out, 'e');
+    at(t0 + i * beat, () => cd[i] && cd[i].classList.add('on'));
+  }
+  at(t1 - EARLY * beat, () => { mic.onsets = []; mic.listening = true; mic.onHit = opts.onHit; });
+  at(t1, () => cd.forEach(d => d.classList.remove('on')));
+  for (let i = 0; i < n; i++) {                       // now the kid claps along
+    const bt = t1 + i * beat;
+    thump(bt, me.out);
+    at(bt, () => els[i] && els[i].classList.add('on'));
+    at(bt + beat - 0.04, () => els[i] && els[i].classList.remove('on'));
+  }
+  at(end + 0.05, () => {
+    const counts = new Array(n).fill(0);
+    mic.onsets.forEach(t => {
+      const i = Math.floor((t - t1) / beat + EARLY);
+      if (i >= 0 && i < n) counts[i]++;
+    });
+    const total = counts.reduce((a, b) => a + b, 0);
+    current = null; me.onStop();
+    if (opts.onDone) opts.onDone(counts.map(countToType), total);
+  });
+}
+const bump = (el) => el.animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], 140);
+
+/* ---------- CLAP game: copy the rhythm with your hands ---------- */
+const clap = { level: 1, target: [], streak: 0 };
+const POOLS = { 1: ['q', 'r'], 2: ['q', 'e', 'r'], 3: ['q', 'e', 's', 'r'] };
+const NEWEST = { 1: 'r', 2: 'e', 3: 's' };
+
+function newClap() {
+  const pool = POOLS[clap.level];
+  let t;
+  do { t = Array.from({ length: 4 }, () => pick(pool)); }
+  while (t[0] === 'r' || !t.includes(NEWEST[clap.level]) || t.join() === clap.target.join());
+  clap.target = t;
+  $('#clapTarget').innerHTML = t.map(x => cardHTML(x)).join('');
+  $('#clapHeard').innerHTML = t.map(() => '<div class="slot"></div>').join('');
+}
+function setClapLevel(l) {
+  clap.level = l; clap.streak = 0;
+  document.querySelectorAll('.clv').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.clv === l)));
+  stop(); newClap();
+}
+document.querySelectorAll('.clv').forEach(b => tap(b, () => setClapLevel(+b.dataset.clv)));
+tap($('#clapNext'), () => { stop(); newClap(); });
+tap($('#clapHear'), () => play(() => ({ pattern: clap.target, els: [...$('#clapTarget').children] })));
+tap($('#clapGo'), () => {
+  const btn = $('#clapGo');
+  if (btn.classList.contains('rec')) { stop(); return; }
+  $('#clapHeard').innerHTML = clap.target.map(() => '<div class="slot"></div>').join('');
+  record(4, {
+    els: [...$('#clapTarget').children],
+    countEls: [...$('#clapDots').children],
+    onStart: () => btn.classList.add('rec'),
+    onStop: () => btn.classList.remove('rec'),
+    onHit: () => bump(btn),
+    onDone: (heard) => {
+      const target = clap.target;
+      const allGood = heard.every((x, i) => x === target[i]);
+      // show what the microphone heard, as blocks under the rhythm
+      $('#clapHeard').innerHTML = heard.map((x, i) =>
+        `<div class="slot full">${cardHTML(x).replace('class="card"', `class="card ${x === target[i] ? 'hit' : 'miss'}"`)}</div>`).join('');
+      if (allGood) {
+        quiz.stars++; clap.streak++; showStars();
+        jingle([523, 659, 784, 1047]); confetti();
+        setTimeout(() => {
+          if ($('#clap').hidden || current) return;
+          if (clap.streak >= 3 && clap.level < 3) setClapLevel(clap.level + 1); else newClap();
+        }, 2200);
+      } else {
+        clap.streak = 0;
+        jingle([196, 147], 0.14, 'triangle', 0.2);
+      }
+    },
+  });
+});
+
+/* ---------- CREATE with the microphone: clap a rhythm into the row ---------- */
+tap($('#clapIn'), () => {
+  const btn = $('#clapIn');
+  if (btn.classList.contains('rec')) { stop(); return; }
+  record(make.slots.length, {
+    els: [...$('#slots').children],
+    countEls: [...$('#makeDots').children],
+    onStart: () => btn.classList.add('rec'),
+    onStop: () => btn.classList.remove('rec'),
+    onHit: () => bump(btn),
+    onDone: (heard, total) => {
+      if (!total) return;            // nothing was clapped: keep the row as it was
+      make.slots = heard; renderSlots();
+      jingle([659, 880], 0.1);
+    },
+  });
+});
+
+/* ---------- tabs + tempo ---------- */
+document.querySelectorAll('.tab').forEach(tab => tap(tab, () => {
+  ac(); stop(); micOff(); micNote('');
+  const mode = tab.dataset.mode;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+  ['learn', 'listen', 'echo', 'create', 'clap'].forEach(id => { $('#' + id).hidden = id !== mode; });
+  if (mode === 'listen') newRound();
+  if (mode === 'echo') { if (!echo.target.length || !echo.slots.includes(null)) newEcho(); else setTimeout(echoHear, 450); }
+  if (mode === 'clap' && !clap.target.length) newClap();
+}));
+function showTempo() { $('#tempo').innerHTML = ico(bpm === SLOW_BPM ? 'turtle' : 'rabbit'); }
+tap($('#tempo'), () => { bpm = bpm === SLOW_BPM ? FAST_BPM : SLOW_BPM; showTempo(); });
+showTempo();
+</script>
+</body>
+</html>

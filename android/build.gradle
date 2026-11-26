@@ -1,0 +1,5 @@
+// The Android Gradle plugin is the only build-time dependency.
+// The app itself has no library dependencies at all.
+plugins {
+    id 'com.android.application' version '9.5.1' apply false
+}

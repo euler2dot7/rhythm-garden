@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rhythm Garden</string>
+
+    <string name="tab_learn">Learn</string>
+    <string name="tab_listen">Listen</string>
+    <string name="tab_echo">Echo</string>
+    <string name="tab_create">Create</string>
+    <string name="tab_clap">Clap</string>
+
+    <!-- Rhythm syllables spoken for each block -->
+    <string name="say_ta">ta</string>
+    <string name="say_ti_ti">ti-ti</string>
+    <string name="say_tiri_tiri">tiri-tiri</string>
+    <string name="say_sh">sh</string>
+
+    <!-- Spoken by screen readers -->
+    <string name="cd_tempo">Speed</string>
+    <string name="cd_hear">Hear the rhythm</string>
+    <string name="cd_play">Play or stop</string>
+    <string name="cd_loop">Repeat</string>
+    <string name="cd_clear">Clear</string>
+    <string name="cd_surprise">Surprise rhythm</string>
+    <string name="cd_length">Number of beats</string>
+    <string name="cd_mic">Clap into the microphone</string>
+    <string name="cd_level">Level %1$d</string>
+    <string name="cd_empty">Empty</string>
+
+    <string name="back_again_to_exit">Press Back again to exit</string>
+    <string name="mic_blocked">The microphone is not allowed. Allow it in the system settings for this app, then press the microphone again.</string>
+</resources>
