@@ -1,0 +1,14 @@
+A rhythm game for children of about five. Four painted wooden blocks, each one beat: ta (a quarter note), ti-ti (two eighth notes), tiri-tiri (four sixteenth notes) and sh (a rest).
+
+Five screens, in the usual order for teaching rhythm:
+• Learn: tap a block and hear it.
+• Listen: hear a rhythm and pick its picture.
+• Echo: hear a hidden rhythm and rebuild it from memory with the blocks.
+• Create: build your own rhythm, or clap one in.
+• Clap: clap the rhythm shown; the game shows what it heard.
+
+Two speeds, turtle and rabbit. Works on phones, tablets and Android TV (with the remote).
+
+No ads, no purchases, no accounts, no Internet access. The microphone is used only for the clapping features: sound is analysed on the device and never stored or sent.
+
+Free software (GPL-3.0-or-later).

@@ -14,15 +14,17 @@ android {
         versionName '1.0'
     }
 
-    // Release signing comes from the environment (GitHub secrets, or a local shell), never from the repository.
-    def keystore = System.getenv('ANDROID_KEYSTORE')
+    // Release signing never comes from the repository: either from the environment (GitHub secrets, or a local
+    // shell) or, for the Google Play upload key, from ~/.gradle/gradle.properties (RELEASE_STORE_FILE, ...).
+    def secret = { String env, String property -> System.getenv(env) ?: providers.gradleProperty(property).getOrNull() }
+    def keystore = secret('ANDROID_KEYSTORE', 'RELEASE_STORE_FILE')
     signingConfigs {
         if (keystore) {
             release {
                 storeFile file(keystore)
-                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                storePassword secret('ANDROID_KEYSTORE_PASSWORD', 'RELEASE_STORE_PASSWORD')
+                keyAlias secret('ANDROID_KEY_ALIAS', 'RELEASE_KEY_ALIAS')
+                keyPassword secret('ANDROID_KEY_PASSWORD', 'RELEASE_KEY_PASSWORD')
             }
         }
     }
